@@ -7,6 +7,7 @@ import type {
 import { defaultSettings, loadSettings, qualityPresets, saveSettings, setVolume, toggleMute, type QualityPreset, type SavedSettings } from "@/lib/game/settings";
 import { parseTape, tapeUrl, type Tape } from "@/lib/game/tape";
 import { PAD, type GamepadFrame } from "@/lib/game/gamepad";
+import { PhoneControls } from "./phone-controls";
 const qualityDescriptions: Record<QualityPreset, string> = {
   auto: "Adjusts resolution while you play to keep movement smooth.",
   high: "Sharper picture. Uses more graphics power.",
@@ -88,7 +89,7 @@ export default function Backrooms() {
             },
             mute: () => setSettings((s) => toggleMute(s ?? initial)),
             gamepadMenu: (input) => {
-              if (!dialog.current?.open) return false;
+              if (!dialog.current?.open) return input.pressed.size > 0 && !!document.querySelector(".phone-dialog[open]");
               navigateSettings(dialog.current, input, (update) =>
                 setSettings((s) => update(s ?? initial)),
               );
@@ -276,8 +277,8 @@ export default function Backrooms() {
           SEARCHING FOR SIGNAL<span>...</span>
         </p>
       )}
-      {!playing && ready && !error && (
-        <div className="record-prompt">
+      {ready && !error && (
+        <div className="record-prompt" hidden={playing}>
           <span className="tape-id">
             {started
               ? "RECORDING PAUSED"
@@ -287,6 +288,9 @@ export default function Backrooms() {
             <span aria-hidden="true">{started ? "▶" : "●"}</span>
             {started ? "RESUME" : "RECORD"}
           </button>
+          {process.env.NEXT_PUBLIC_PHONE_RELAY && (
+            <PhoneControls engine={engine} relay={process.env.NEXT_PUBLIC_PHONE_RELAY} />
+          )}
           {stats.gamepad ? (
             <p>LEFT STICK WALK · RIGHT STICK LOOK · A/× RECORD</p>
           ) : (

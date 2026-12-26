@@ -29,6 +29,7 @@ import {
   fixtureStrength,
 } from "./fixture-lighting";
 import { connectedGamepads, GamepadInput, PAD, type GamepadFrame } from "./gamepad";
+import type { PhoneInput } from "./phone";
 import type { GameSettings } from "./settings";
 
 export type { GameSettings } from "./settings";
@@ -140,6 +141,7 @@ export class BackroomsEngine {
   private lastChange = 0;
   private drag: { x: number; y: number; id: number } | null = null;
   private touchMove = { x: 0, y: 0 };
+  private phone: PhoneInput | null = null;
   private gamepad = new GamepadInput();
   private gamepadConnected = false;
   private padMove = { x: 0, y: 0 };
@@ -481,6 +483,7 @@ export class BackroomsEngine {
       );
   }
   pause() {
+    this.phone?.reset();
     this.gamepad.suspend();
     this.padMove = { x: 0, y: 0 };
     this.padRun = false;
@@ -595,6 +598,34 @@ export class BackroomsEngine {
   toggleFlashlight() {
     this.flashOn = !this.flashOn;
     this.audio.playFlashlight();
+  }
+  setPhone(phone: PhoneInput | null) {
+    if (this.phone && !phone && !this.focusedComputer) this.pause();
+    this.phone = phone;
+    // A remote camera can bring a CRT into view. Keep new websites local
+    // even if the phone leaves while the camera is pointed at a screen.
+    if (phone && this.computerScreens) this.computerScreens.deferNavigation = true;
+  }
+  private pollPhone(dt: number) {
+    const phone = this.phone;
+    if (!phone) return;
+    if (this.focusedComputer || !document.hasFocus() || document.querySelector(".settings-dialog[open]")) {
+      phone.setMode("local");
+      return;
+    }
+    phone.setMode(this.active ? "play" : this.hasStarted ? "resume" : "record");
+    if (phone.start) this.start(false);
+    else if (phone.pause) this.pause();
+    else if (this.active) {
+      for (let i = 0; i < phone.jumps; i++) this.jump();
+      if (phone.light) this.toggleFlashlight();
+      this.padMove.x += phone.move.x;
+      this.padMove.y += phone.move.y;
+      this.padRun ||= phone.run;
+      this.padInteract ||= phone.interact && !this.computerScreens?.nearest;
+      this.look(phone.look.x * 1100 * dt, phone.look.y * 850 * dt);
+    }
+    phone.consume();
   }
   private pollGamepad(dt: number) {
     const input = this.gamepad.read(connectedGamepads(), !document.hidden && document.hasFocus());
@@ -859,6 +890,7 @@ export class BackroomsEngine {
     this.clipProgress = 0;
     this.keys.delete("KeyE");
     this.gamepad.suspend();
+    this.phone?.reset();
     this.padInteract = false;
     this.audio.resetSpace(this.seconds);
     this.rebuildWorld();
@@ -899,6 +931,7 @@ export class BackroomsEngine {
     this.touchMove = this.padMove = { x: 0, y: 0 };
     this.padRun = this.padInteract = false;
     this.gamepad.suspend();
+    this.phone?.reset();
     this.audio.resetSpace(0, this.seed);
     this.rebuildWorld();
     this.encounters = new Encounters(this.seed, this.navigation);
@@ -1148,6 +1181,7 @@ export class BackroomsEngine {
     this.elapsed += dt;
     try {
       this.pollGamepad(dt);
+      this.pollPhone(dt);
       if (this.active && this.focusedComputer) {
         const view = computerFocus(this.focusedComputer, this.camera.aspect);
         const blend = this.settings.reducedMotion ? 1 : 1 - Math.exp(-dt * 14);
