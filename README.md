@@ -58,6 +58,25 @@ Touch devices get a movement stick, swipe-to-look, and contextual buttons. Stand
 
 Sound, look sensitivity, tape damage, and a steady-camera comfort option live in the cassette settings and are saved in your browser only. System reduced-motion preferences are respected.
 
+### Optional phone controls
+
+The default build needs no SDK. To enable one phone for the same player, stage the [Controller+ SDK](https://github.com/controller-plus/sdk) v0.41.4 from a separate checkout alongside this one. Keep its copyright notices and SDK Integration License v0.1 with the files. Run these commands from the game directory after `npm ci`.
+
+```sh
+mkdir -p public/controller-plus
+git -C ../sdk archive d85fbedf84f17e1ce18cbe5482a36058043c068c src LICENSE.md | tar -x -C public/controller-plus
+NEXT_PUBLIC_PHONE_RELAY=https://controller.plus npm run build
+npm run start
+```
+
+Use only a trusted relay origin. To disable, omit the variable and staged directory and rebuild. Only **Connect phone** or **Retry** imports the local `/controller-plus/src/relay-host.mjs` and opens a room. The build above posts the game ID, name and one seat to `https://controller.plus/relay/api/rooms`. The SDK uses the returned WebSocket for pairing, input, connection status and private control layouts, including reconnects. No peer links or automatic relay selection. The phone loads the live Controller+ browser client, which can count usage. The relay sees connection metadata and any name you choose. Keep the invitation private. The game sends no tape, scene, account or browser content.
+
+1. Beside Record or Resume, choose **Phone controls** and **Connect phone**. Scan the code on the computer and choose **Join in your browser**, or use **Enter Code** at controller.plus. Choose Play or Skip. No account or app is required.
+2. On **P1 Phone**, tap Record or Resume. Move with the left stick and look with the right. Hold Run, tap Jump again in the air, toggle Light or hold E at an unstable wall. Start pauses.
+3. A dropped phone pauses play. Return in the same phone tab and tap Resume, or use the local controls. Select **P1 Phone** on the paused screen to disconnect.
+
+Settings and in-game computers stay local. After pairing, newly visible CRTs wait for local interaction before loading a site for the rest of that page visit.
+
 ## How it works
 
 The short version: a seeded maze generator streams a 3×3 window of 57.6m sections around the player, each with one guaranteed landmark. Geometry, materials, and furniture are batched procedural meshes. Rapier drives a kinematic character capsule. A Three.js render pipeline runs the scene through WGSL tape shaders authored with vgpu. Audio is Web Audio with traced acoustics. The game loop is entirely client-side and deterministic per tape.

@@ -21,6 +21,7 @@ interface LiveScreen {
   iframe: HTMLIFrameElement;
   address: HTMLInputElement;
   power: ComputerPower;
+  loadHome: () => void;
   dispose: () => void;
 }
 
@@ -37,6 +38,7 @@ export class ComputerScreens {
   private crt: ComputerCrt;
   nearest: ComputerStation | null = null;
   visible = false;
+  deferNavigation = false;
 
   constructor(
     container: HTMLElement,
@@ -80,6 +82,7 @@ export class ComputerScreens {
     this.dialog.close();
     this.dialog.showModal();
     for (const screen of this.screens.values()) {
+      if (screen.station.id === station.id) screen.loadHome();
       screen.power.setActive(screen.station.id === station.id);
     }
     this.exitButton.focus({ preventScroll: true });
@@ -230,8 +233,12 @@ export class ComputerScreens {
     );
     power.setActive(this.active?.id === station.id);
     this.scene.add(power.object);
-    navigate(station.homeUrl);
+    const loadHome = () => {
+      if (!iframe.hasAttribute("src")) navigate(station.homeUrl);
+    };
+    if (!this.deferNavigation) loadHome();
     return {
+      loadHome,
       station,
       object,
       iframe,

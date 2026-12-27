@@ -256,6 +256,41 @@ button:disabled {
   width: calc(var(--hud-unit) * 63.75);
   gap: calc(var(--hud-unit) * 2.125);
 }
+.record-prompt[hidden] {
+  display: none;
+}
+.phone-button {
+  font-size: max(12px, calc(var(--hud-unit) * 1.625));
+  letter-spacing: 0.08em;
+  padding: 0.65em 1.25em;
+  border: 1px solid var(--line);
+  text-shadow: var(--osd-shadow);
+  background: #292b1d80;
+}
+.phone-button:hover {
+  background: #292b1db0;
+}
+.phone-dialog img {
+  display: block;
+  background: white;
+  width: min(240px, 85%);
+  padding: 16px;
+  margin: 1em auto;
+}
+.phone-dialog strong {
+  font: 1.2em var(--font-mono), monospace;
+  letter-spacing: 0.1em;
+}
+.record-prompt .phone-dialog p {
+  white-space: normal;
+  line-height: 1.5;
+  margin: 1em 0;
+  font-size: max(14px, 1em);
+}
+.phone-dialog .settings-done {
+  margin-top: 0.5em;
+  min-height: 44px;
+}
 .tape-id {
   font-size: calc(var(--hud-unit) * 1.75);
   opacity: 0.8;
