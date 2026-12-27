@@ -30,11 +30,10 @@ export async function openPhoneRoom(
   const sdk: SDK = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ path);
   if (signal.aborted) return;
   const room = await sdk.createRoom({
-    game: { id: "vackrooms", name: "Vackrooms" }, relay,
+    game: { id: "vackrooms", name: "Vackrooms" }, relay, signal,
     maxPlayers: 1, localControllers: false, peer: false,
     fetchImpl: (url: string, options: RequestInit) => fetch(url, {
       ...options, redirect: "error", credentials: "omit", referrerPolicy: "no-referrer",
-      signal: AbortSignal.any([signal, options.signal!]),
     }),
   });
   if (signal.aborted) return room.close();
