@@ -60,11 +60,11 @@ Sound, look sensitivity, tape damage, and a steady-camera comfort option live in
 
 ### Optional phone controls
 
-The default build needs no SDK. To enable one phone for the same player, stage the [Controller+ SDK](https://github.com/controller-plus/sdk) v0.40.2 from a separate checkout alongside this one. Keep its copyright notices and SDK Integration License v0.1 with the files. Run these commands from the game directory after `npm ci`.
+The default build needs no SDK. To enable one phone for the same player, stage the [Controller+ SDK](https://github.com/controller-plus/sdk) v0.41.4 from a separate checkout alongside this one. Keep its copyright notices and SDK Integration License v0.1 with the files. Run these commands from the game directory after `npm ci`.
 
 ```sh
 mkdir -p public/controller-plus
-git -C ../sdk archive ae799eefe9eb24729b8b618383e7f55287abbe8f src LICENSE.md | tar -x -C public/controller-plus
+git -C ../sdk archive d85fbedf84f17e1ce18cbe5482a36058043c068c src LICENSE.md | tar -x -C public/controller-plus
 NEXT_PUBLIC_PHONE_RELAY=https://controller.plus npm run build
 npm run start
 ```
